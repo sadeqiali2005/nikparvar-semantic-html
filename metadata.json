@@ -1,0 +1,6 @@
+{
+  "name": "صفحه‌آرای هوشمند مودل",
+  "description": "ابزار طراحی و صفحه‌آرایی هوشمند محتوای آموزشی مودل (Semantic HTML) ویژه معلمان مدرسه نیک‌پرور",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
