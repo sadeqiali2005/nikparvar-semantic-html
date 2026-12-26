@@ -27,7 +27,6 @@ import {
 import { SafeHtmlPreview } from '../../components/SafeHtmlPreview';
 import { cleanGeneratedHtml } from './htmlSanitizer';
 import {
-  getTemplatePreviewHtml,
   PRESET_OPTIONS,
   QUICK_SAMPLES,
   REFINEMENT_SUGGESTIONS,
@@ -88,8 +87,6 @@ export function SemanticHtmlTool({
 
   const [preset, setPreset] = useState<PresetId>('auto');
   const [theme, setTheme] = useState<ThemeMode>('dark');
-  const [previewSamplePreset, setPreviewSamplePreset] =
-    useState<Exclude<PresetId, 'auto'>>('assignment');
 
   const [generatedHtml, setGeneratedHtml] = useState('');
   const [outputTab, setOutputTab] = useState<OutputTab>('preview');
@@ -164,7 +161,6 @@ export function SemanticHtmlTool({
   const handlePresetChange = (nextPreset: PresetId) => {
     setPreset(nextPreset);
     if (nextPreset !== 'auto') {
-      setPreviewSamplePreset(nextPreset);
       const opt = PRESET_OPTIONS.find((item) => item.id === nextPreset);
       if (opt && !generatedHtml) {
         setTheme(opt.recommendedTheme);
@@ -178,9 +174,6 @@ export function SemanticHtmlTool({
     setRawText(sample.text);
     setPreset(sample.preset);
     setTheme(sample.recommendedTheme);
-    if (sample.preset !== 'auto') {
-      setPreviewSamplePreset(sample.preset);
-    }
     setErrorState(null);
   };
 
@@ -370,8 +363,6 @@ export function SemanticHtmlTool({
   };
 
   const isBusy = isGenerating || isRefining;
-  const activePreviewHtml =
-    generatedHtml || getTemplatePreviewHtml(previewSamplePreset, theme);
 
   return (
     <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
@@ -742,33 +733,6 @@ export function SemanticHtmlTool({
             </div>
           </div>
 
-          {/* Unboxed sample notice before first generation */}
-          {!generatedHtml && outputTab === 'preview' && (
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 bg-slate-50 px-5 py-2.5 text-xs text-slate-600">
-              <span>
-                پیش‌نمایش نمونه قالب آماده (پس از زدن «تولید HTML»، نتیجه اختصاصی شما اینجا نمایش داده می‌شود)
-              </span>
-              <div className="flex items-center gap-2">
-                {PRESET_OPTIONS.filter((o) => o.id !== 'auto').map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    onClick={() =>
-                      setPreviewSamplePreset(opt.id as Exclude<PresetId, 'auto'>)
-                    }
-                    className={`rounded-md px-2 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
-                      previewSamplePreset === opt.id
-                        ? 'bg-slate-200 text-slate-900'
-                        : 'text-slate-500 hover:bg-slate-200/60 hover:text-slate-800'
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
           {/* Output Body */}
           {outputTab === 'preview' ? (
             <div className="relative">
@@ -782,12 +746,20 @@ export function SemanticHtmlTool({
                   </p>
                 </div>
               )}
-              <SafeHtmlPreview
-                html={activePreviewHtml}
-                theme={theme}
-                viewport={viewport}
-                minHeight={460}
-              />
+              {generatedHtml ? (
+                <SafeHtmlPreview
+                  html={generatedHtml}
+                  theme={theme}
+                  viewport={viewport}
+                  minHeight={460}
+                />
+              ) : (
+                <div className="p-4 sm:p-5">
+                  <div className="flex min-h-[460px] items-center justify-center rounded-xl border border-dashed border-slate-300 bg-slate-50 px-6 py-16 text-center text-sm leading-relaxed text-slate-500">
+                    پس از وارد کردن متن یا تصویر و زدن دکمه «تولید HTML»، پیش‌نمایش خروجی اینجا نمایش داده می‌شود.
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <div className="p-4 sm:p-5">
